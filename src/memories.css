@@ -76,10 +76,10 @@ html:has(.memories-page){font-size:100%;}
 .memories-page .memory-cover>img{transition:opacity 240ms ease-out;}
 .memories-page .cover-photo-count>span{opacity:.45;}
 .memories-page .cover-photo-count>span.active{opacity:1;transform:scale(1.3);}
-.card-controls,.card-arrows{position:absolute;z-index:3;display:flex;gap:6px;opacity:0;transition:opacity 180ms ease-out;pointer-events:none;}
+.card-controls,.card-arrows{position:absolute;z-index:3;display:flex;gap:6px;opacity:0;transition:opacity 180ms ease-out;pointer-events:auto;}
 .card-controls{top:10px;right:10px;}.card-arrows{left:10px;right:10px;top:calc((100% - 44px)/2);justify-content:space-between;}
 .card-arrows .next{margin-left:auto;}
-.memory-card:hover .card-controls,.memory-card:hover .card-arrows,.memory-card:focus-within .card-controls,.memory-card:focus-within .card-arrows{opacity:1;pointer-events:auto;}
+.memory-card:hover .card-controls,.memory-card:hover .card-arrows,.memory-card:focus-within .card-controls,.memory-card:focus-within .card-arrows{opacity:1;}
 .memory-card .card-controls button,.memory-card .card-arrows button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(20,20,20,.68);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto;}
 .memory-card .card-controls button:hover,.memory-card .card-arrows button:hover{background:rgba(20,20,20,.85);}
 .memory-card .card-controls button:focus-visible,.memory-card .card-arrows button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
