@@ -1,0 +1,57 @@
+node_modules/
+dist/
+.env
+*.log
+.npm-cache/
+
+# Local environment and credentials
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated hand-in archive
+/Little-Days-IDZ1.zip
+
+# Build output, caches and temporary files
+build/
+coverage/
+.vite/
+.cache/
+.npm/
+*.tsbuildinfo
+*.tmp
+*.temp
+*.swp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local credentials and machine settings
+.aws/
+.ssh/
+.npmrc
+.netrc
+credentials.json
+secrets.json
+.claude/settings.local.json
+
+# Packaged copies and generated preview captures
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+/materials/preview-design-system/
+/materials/preview-masonry/
+/materials/preview-memories/
+/materials/preview-natural-memories/
+/materials/preview-photo-fit/
+/submission-intermediate/screenshots/
+
+# Local Git audit reports
+/файлы-для-коммита.txt
+/git-status.txt

@@ -1,0 +1,102 @@
+/* Approved DESIGN.md. Scope all rules and tokens to Memories; creation and dialogs retain their original styles. */
+html:has(.memories-page){font-size:100%;}
+.memories-page{
+  --background:#fff;--foreground:#111;--primary:#111;--primary-foreground:#fff;--muted:#f5f5f5;--muted-foreground:#6b6b6b;--border:#e8e8e8;--input:#8a8a8a;--ring:#111;--destructive:#b42318;
+  --page-padding:16px;--gallery-gap:8px;--gallery-columns:2;
+  background:var(--background);color:var(--foreground);min-height:100svh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:1rem;line-height:1.5;
+}
+.memories-page main{max-width:1280px;min-height:0;margin:auto;padding:24px var(--page-padding) 48px;}
+.memories-page .page-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.memories-page h1{font:600 2rem/1.125 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.025em;}
+.memories-page .intro{font-size:1rem;line-height:1.5;margin-top:8px;color:var(--muted-foreground);max-width:none;}
+.memories-page button{font:500 .9375rem/1.333 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:44px;min-width:44px;white-space:normal;transition:background-color 120ms ease-out;color:var(--foreground);}
+.memories-page button:hover:not(:disabled){transform:none;}
+.memories-page .page-heading .primary{margin:0;}
+.memories-page .primary{background:var(--primary);color:var(--primary-foreground);}
+.memories-page .primary:hover:not(:disabled){background:#292929;}
+.memories-page .primary:active:not(:disabled){background:#404040;}
+.memories-page button:disabled{background:#efefef;color:#6b6b6b;opacity:1;cursor:default;}
+.memories-page :focus-visible{outline:2px solid var(--ring);outline-offset:3px;}
+.memories-page .demo-notice{display:flex;flex-wrap:wrap;gap:4px 12px;margin:24px 0 0;padding:12px;border:0;border-radius:12px;background:var(--muted);color:var(--foreground);font-size:.875rem;line-height:1.429;}
+.memories-page .demo-notice strong{font-size:inherit;font-weight:500;white-space:normal;margin:0;}
+.memories-page .save-success{margin-top:16px;padding:12px;border:0;border-radius:12px;background:var(--muted);color:var(--foreground);font-size:.875rem;line-height:1.429;}
+.memories-page .save-success + .memory-groups{margin-top:24px;}
+.memories-page .month-group{container-type:inline-size;}
+.memories-page .month-group+.month-group{margin-top:32px;}
+.memories-page .month-heading{margin:0 0 12px;font:500 .875rem/1.429 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;color:var(--muted-foreground);}
+.memories-page .memory-grid{display:grid;grid-template-columns:repeat(var(--gallery-columns),minmax(0,1fr));gap:var(--gallery-gap);margin:0;align-items:start;}
+.memories-page .memory-card{min-width:0;position:relative;padding:0;background:transparent;border:0;border-radius:16px;box-shadow:none;transform:none;}
+.memories-page .memory-card>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:16px;background:var(--muted);}
+.memories-page .card-copy{padding:8px 0 0;}
+.memories-page .card-copy time{font:400 .875rem/1.429 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--muted-foreground);overflow-wrap:anywhere;}
+.memories-page .card-copy p{margin-top:4px;color:var(--muted-foreground);font-size:.875rem;line-height:1.429;-webkit-line-clamp:2;overflow-wrap:anywhere;white-space:pre-wrap;}
+.memories-page .memory-new{outline:2px solid var(--foreground);outline-offset:3px;box-shadow:0 0 0 3px #fff;}
+.memories-page .memory-card:focus{outline:2px solid var(--foreground);outline-offset:3px;box-shadow:0 0 0 3px #fff;}
+.memories-page .new-label{font-size:.8125rem;line-height:1.385;font-weight:500;letter-spacing:0;text-transform:none;color:var(--foreground);margin-bottom:4px;}
+.memories-page .photo-unavailable{aspect-ratio:4/5;border-radius:16px;background:var(--muted);color:var(--muted-foreground);font-size:.875rem;line-height:1.429;overflow-wrap:anywhere;}
+.memories-page .empty-state{margin:24px 0 0;padding:32px 0;text-align:center;background:transparent;border:0;border-radius:0;}
+.memories-page .empty-icon{display:flex;justify-content:center;color:var(--muted-foreground);margin-bottom:16px;}
+.memories-page .empty-state h2{font:600 1.5rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.015em;}
+.memories-page .empty-state p{margin-top:8px;font-size:1rem;line-height:1.5;color:var(--muted-foreground);}
+.memories-page .empty-state .text-button{margin-top:16px;padding:12px 20px;background:var(--muted);border:0;border-radius:9999px;}
+.memories-page .empty-state .text-button:hover{background:#ebebeb;}
+.memories-page .empty-state .text-button:active{background:#e0e0e0;}
+@media(min-width:600px){.memories-page{--page-padding:24px;--gallery-gap:10px;}}
+@media(min-width:900px){.memories-page{--gallery-columns:3;--gallery-gap:12px;}.memories-page h1{font-size:2.5rem;line-height:1.1;}}
+@media(min-width:1200px){.memories-page{--page-padding:32px;--gallery-columns:4;}}
+/* Container em units follow the actual text size, unlike rem units in media queries. */
+@media(min-width:1200px){@container(max-width:calc(34em + 36px)){.memories-page .memory-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}}
+@media(min-width:900px){@container(max-width:calc(25.5em + 24px)){.memories-page .memory-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}}
+@container(max-width:calc(17em + 8px)){.memories-page .memory-grid{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.memories-page *{transition:none!important;scroll-behavior:auto!important;}}
+@media(forced-colors:active){.memories-page{--background:Canvas;--foreground:CanvasText;--primary:ButtonFace;--primary-foreground:ButtonText;--muted:Canvas;--muted-foreground:CanvasText;--ring:Highlight;}.memories-page button{border:1px solid ButtonText;}}
+/* 2026-11-12: full-photo previews and feedback limited to the image area. Grid and form stay unchanged. */
+.memories-page .memory-cover{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#f5f5f5;}
+.memories-page .memory-cover>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
+.memories-page .memory-cover .photo-unavailable{height:100%;aspect-ratio:auto;}
+.memories-page .memory-new,.memories-page .memory-card:focus{outline:none;box-shadow:none;}
+.memories-page .cover-highlight{position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:opacity 120ms ease-out;}
+.memories-page .memory-new .cover-highlight{opacity:1;}
+@media (hover: hover) and (pointer: fine){
+  .memories-page .cover-highlight{transition-duration:200ms;}
+  .memories-page .memory-cover:hover > img + .cover-highlight{opacity:1;}
+}
+.memories-page .memory-cover .new-label{position:absolute;z-index:1;left:8px;bottom:8px;margin:0;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:.8125rem;line-height:1.385;font-weight:500;pointer-events:none;}
+.memories-page .cover-photo-count{position:absolute;z-index:1;right:8px;bottom:8px;display:flex;gap:3px;padding:5px 6px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;pointer-events:none;}
+.memories-page .cover-photo-count > span{width:4px;height:4px;border-radius:50%;background:currentColor;}
+@media(prefers-reduced-motion:reduce){.memories-page .cover-highlight{transition:none;}}
+/* Natural-ratio sequential Masonry. Preserve DOM order, month boundaries and existing breakpoints. */
+.memories-page .memory-grid{position:relative;}
+.memories-page .memory-cover{aspect-ratio:auto;background:transparent;}
+.memories-page .memory-cover>img{display:block;width:100%;height:auto;object-fit:initial;object-position:initial;}
+.memories-page .memory-cover .photo-unavailable{height:auto;min-height:120px;background:transparent;}
+.memories-page .memory-card{position:relative;}
+.memories-page .card-open{display:block;text-decoration:none;}
+.memories-page .memory-cover>img{transition:opacity 240ms ease-out;}
+.memories-page .cover-photo-count>span{opacity:.45;}
+.memories-page .cover-photo-count>span.active{opacity:1;transform:scale(1.3);}
+.card-controls,.card-arrows{position:absolute;z-index:3;display:flex;gap:6px;opacity:0;transition:opacity 180ms ease-out;pointer-events:none;}
+.card-controls{top:10px;right:10px;}.card-arrows{left:10px;right:10px;top:calc((100% - 44px)/2);justify-content:space-between;}
+.card-arrows .next{margin-left:auto;}
+.memory-card:hover .card-controls,.memory-card:hover .card-arrows,.memory-card:focus-within .card-controls,.memory-card:focus-within .card-arrows{opacity:1;pointer-events:auto;}
+.memory-card .card-controls button,.memory-card .card-arrows button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(20,20,20,.68);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto;}
+.memory-card .card-controls button:hover,.memory-card .card-arrows button:hover{background:rgba(20,20,20,.85);}
+.memory-card .card-controls button:focus-visible,.memory-card .card-arrows button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+.memory-toast{position:fixed;z-index:60;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;max-width:calc(100vw - 32px);padding:10px 12px 10px 20px;border-radius:9999px;background:#111;color:#fff;box-shadow:0 8px 24px #0002;animation:toast-in 200ms ease-out;white-space:nowrap;}
+.memory-toast button{border-radius:9999px;background:#fff;color:#111;padding:8px 20px;min-height:44px;}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+@media(hover:none){.memory-card .card-controls,.memory-card .card-arrows{opacity:1;pointer-events:auto;}.memory-card .card-controls{top:8px;right:8px;}.memory-card .card-arrows{top:55px;}.memory-card .card-controls button,.memory-card .card-arrows button{width:44px;height:44px;}}
+@media(prefers-reduced-motion:reduce){.card-controls,.card-arrows,.memory-toast,.creation-page .back svg{transition:none!important;animation:none!important;}}
+/* Gallery photos retain the natural cover ratio; later photos crop only in the preview. */
+.memories-page .memory-cover{aspect-ratio:4 / 5;}
+.memories-page .memory-cover>img{width:100%;height:100%;object-fit:cover;object-position:center;opacity:1;transition:opacity 110ms ease-out;}
+.memories-page .memory-cover>img.photo-fading{opacity:0;}
+.memories-page .card-open{cursor:pointer;}
+.memories-page .card-open:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:16px;}
+.card-arrows{left:12px;right:12px;top:50%;transform:translateY(-50%);align-items:center;}
+.memory-card .card-arrows button{border:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;filter:drop-shadow(0 1px 3px #000a);}
+.memory-card .card-arrows button:hover{background:transparent;}
+.glass-icon-button,.memory-card .card-controls button.glass-icon-button{background:rgba(255,255,255,.25);border:0;border-radius:50%;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;}
+.glass-icon-button:hover,.memory-card .card-controls button.glass-icon-button:hover{background:rgba(255,255,255,.38);}
+@media(hover:none){.memory-card .card-arrows{top:50%;}}

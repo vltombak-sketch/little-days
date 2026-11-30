@@ -1,0 +1,9 @@
+/* Tailwind utilities for shadcn/ui; deliberately omit Preflight to preserve the existing interface. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+.discard-overlay{position:fixed;inset:0;z-index:50;background:#26302366}
+.discard-content{position:fixed;z-index:51;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:420px;background:#f8f7f2;color:#353d32;border:1px solid #d7dccd;border-radius:10px;padding:26px;box-shadow:0 12px 55px #26302330}
+.discard-title{font-family:Georgia,serif;font-size:25px;font-weight:400;line-height:1.3;margin:0}
+.discard-footer{display:flex;justify-content:flex-end;gap:12px;margin-top:25px}
