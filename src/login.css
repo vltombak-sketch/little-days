@@ -1,0 +1,51 @@
+/* Experimental login composition. Scoped to the login screen. */
+.little-days-app.login-page{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;background:#f8f8f6;}
+.login-page .login-viewport-brand{position:absolute;z-index:3;top:28px;left:clamp(20px,4vw,60px);}
+.login-page .login-photos{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;perspective:900px;perspective-origin:50% 50%;}
+.login-page .login-photo{position:absolute;overflow:hidden;border-radius:0;box-shadow:0 12px 30px rgba(0,0,0,.10);animation:login-photo-depth var(--duration,22s) linear infinite both;animation-delay:var(--delay,0s);will-change:transform,opacity;}
+.login-page .login-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;}
+@keyframes login-photo-depth{
+  0%{transform:translate3d(0,0,-600px) scale(var(--near-scale,.82));opacity:0;filter:blur(2px)}
+  12%{opacity:.7;filter:blur(1px)}
+  58%{opacity:.96;filter:blur(0)}
+  78%{opacity:1}
+  100%{transform:translate3d(var(--drift-x,0px),var(--drift-y,0px),260px) scale(var(--far-scale,1.16));opacity:0;filter:blur(0)}
+}
+.login-page .login-photo-1{width:clamp(110px,13vw,190px);aspect-ratio:3/4;left:-2%;top:12%;--duration:21s;--drift-x:12px;--drift-y:-10px;--near-scale:.84;--far-scale:1.16;}
+.login-page .login-photo-2{width:clamp(80px,8vw,120px);aspect-ratio:2/3;left:23%;top:3%;--duration:26s;--delay:-8s;--drift-x:-8px;--drift-y:14px;--near-scale:.79;--far-scale:1.11;}
+.login-page .login-photo-3{width:clamp(105px,10vw,150px);aspect-ratio:4/5;right:18%;top:7%;--duration:19s;--delay:-13s;--drift-x:10px;--drift-y:12px;--near-scale:.83;--far-scale:1.2;}
+.login-page .login-photo-4{width:clamp(125px,15vw,210px);aspect-ratio:4/3;right:-3%;top:32%;--duration:23s;--delay:-4s;--drift-x:-13px;--drift-y:-8px;--near-scale:.81;--far-scale:1.13;}
+.login-page .login-photo-5{width:clamp(105px,10vw,145px);aspect-ratio:3/4;left:8%;bottom:7%;--duration:28s;--delay:-16s;--drift-x:11px;--drift-y:-13px;--near-scale:.8;--far-scale:1.18;}
+.login-page .login-photo-6{width:clamp(85px,9vw,120px);aspect-ratio:1/1;left:31%;bottom:-3%;--duration:20s;--delay:-6s;--drift-x:-8px;--drift-y:-11px;--near-scale:.86;--far-scale:1.15;}
+.login-page .login-photo-7{width:clamp(105px,10vw,145px);aspect-ratio:2/3;right:27%;bottom:5%;--duration:25s;--delay:-19s;--drift-x:12px;--drift-y:10px;--near-scale:.77;--far-scale:1.14;}
+.login-page .login-photo-8{width:clamp(90px,8vw,125px);aspect-ratio:4/3;right:6%;bottom:-2%;--duration:22s;--delay:-10s;--drift-x:-6px;--drift-y:-12px;--near-scale:.84;--far-scale:1.19;}
+.login-page .login-photo-9{width:clamp(95px,10vw,145px);aspect-ratio:4/3;left:22%;bottom:26%;--duration:27s;--delay:-23s;--drift-x:9px;--drift-y:-11px;--near-scale:.8;--far-scale:1.16;}
+.login-page .login-photo-10{width:clamp(85px,8vw,120px);aspect-ratio:3/4;right:5%;top:7%;--duration:24s;--delay:-15s;--drift-x:-8px;--drift-y:10px;--near-scale:.83;--far-scale:1.14;}
+.login-page .login-photo-2{top:29%;left:calc(50% - 280px);}
+.login-page .login-photo-7{right:calc(50% - 285px);bottom:22%;}
+.little-days-app.login-page main{position:relative;z-index:2;display:grid;place-items:center;max-width:none;min-height:100svh;margin:0;padding:112px 20px 48px;}
+.login-page .login-panel{width:min(100%,420px);max-width:none;margin:auto;padding:clamp(28px,4vw,40px);border:1px solid rgba(255,255,255,.45);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.17));-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%);box-shadow:0 20px 56px rgba(38,43,40,.13),inset 0 1px rgba(255,255,255,.65);}
+.login-page .login-panel h1{font-size:clamp(1.75rem,3vw,2rem);}
+.login-page .login-panel .intro{color:#4f4f4f;}
+.login-page .login-panel .field{margin-bottom:16px;}
+.login-page .login-panel input{width:100%;border:1px solid rgba(85,85,85,.24);background:rgba(255,255,255,.55);}
+.login-page .login-panel input::placeholder{color:#696969;opacity:1;}
+.login-page .login-password-wrap{position:relative;}
+.login-page .login-password-wrap input{padding-right:56px;}
+.login-page .login-password-toggle{position:absolute;right:2px;top:2px;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:#444;}
+.login-page .login-password-toggle:hover:not(:disabled){background:rgba(255,255,255,.65);}
+.login-page .login-panel button[type=submit]{margin-top:8px;}
+@media(max-width:700px){
+  .login-page .login-viewport-brand{top:22px;left:20px;}
+  .login-page .login-viewport-brand .wordmark{font-size:1.45rem;}
+  .login-page .login-photo-1{width:27vw;left:-9%;top:12%;}
+  .login-page .login-photo-3{width:23vw;right:-5%;top:11%;}
+  .login-page .login-photo-5{width:24vw;left:-5%;bottom:4%;}
+  .login-page .login-photo-7{width:27vw;right:-8%;bottom:8%;}
+  .login-page .login-photo-2,.login-page .login-photo-4,.login-page .login-photo-6,.login-page .login-photo-8,.login-page .login-photo-9,.login-page .login-photo-10{display:none;}
+  .little-days-app.login-page main{padding:100px 18px 52px;}
+  .login-page .login-panel{padding:28px 24px;border-radius:24px;}
+}
+@media(max-width:420px){.login-page .login-photo-1,.login-page .login-photo-3{top:12%;}.login-page .login-photo-5,.login-page .login-photo-7{bottom:4%;}.login-page .login-panel{background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(255,255,255,.28));}}
+@media(prefers-reduced-motion:reduce){.login-page .login-photo{animation:none;transform:none;opacity:.85;filter:none;will-change:auto;}}
+@media(forced-colors:active){.login-page .login-panel{background:Canvas;border:1px solid CanvasText;box-shadow:none;}.login-page .login-photos{display:none;}}

@@ -131,3 +131,33 @@ body{background:var(--background);color:var(--foreground);font-family:var(--font
   .detail-dot[aria-pressed=true] > span{background:CanvasText;forced-color-adjust:none;}
   .detail-thumbnail[aria-pressed=true]{outline:1px solid Highlight;}
 }
+
+/* Add/Edit memory: one compact workspace, without changing form behavior. */
+.little-days-app.memory-form-page{background:#f7f7f7;}
+.memory-form-page.creation-page main{max-width:688px;padding-top:32px;padding-bottom:64px;}
+.memory-form-page.creation-page .back{margin-bottom:18px;}
+.memory-form-page.creation-page .form-page{max-width:640px;padding:clamp(24px,4vw,40px);background:#fff;border:1px solid #e9e9e9;border-radius:24px;box-shadow:0 10px 32px rgba(0,0,0,.035);}
+.memory-form-page.creation-page .form-page h1{font-size:clamp(1.75rem,3vw,2rem);line-height:1.2;}
+.memory-form-page.creation-page .form-page .intro{margin-top:8px;}
+.memory-form-page.creation-page .form-page form{margin-top:28px;}
+.memory-form-page.creation-page .form-page .field{margin-bottom:0;}
+.memory-form-page.creation-page .form-page .field:first-child{padding-bottom:24px;}
+.memory-form-page.creation-page .form-page fieldset{margin:0;padding:24px 0;border:0;}
+.memory-form-page.creation-page .form-page fieldset legend{width:100%;margin-bottom:6px;}
+.memory-form-page.creation-page .form-page .photo-list{gap:10px;}
+.memory-form-page.creation-page .form-page .photo-preview,.memory-form-page.creation-page .form-page .photo-add{aspect-ratio:4/3;}
+.memory-form-page.creation-page .form-page .photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
+.memory-form-page.creation-page .form-page .photo-add{border:1px dashed #b8b8b8;border-radius:14px;background:#f7f7f7;gap:8px;}
+.memory-form-page.creation-page .form-page .photo-add:only-child{aspect-ratio:auto;min-height:168px;}
+.memory-form-page.creation-page .form-page .photo-add:hover:not(:disabled){background:#f0f0f0;border-color:#888;}
+.memory-form-page.creation-page .form-page fieldset + .field{padding-top:24px;}
+.memory-form-page.creation-page .form-page textarea{min-height:112px;}
+.memory-form-page.creation-page .form-page .form-actions{margin-top:28px;padding-top:0;border:0;}
+@media(max-width:600px){
+  .memory-form-page.creation-page main{padding:20px 16px 40px;}
+  .memory-form-page.creation-page .form-page{padding:24px 20px;border-radius:20px;}
+  .memory-form-page.creation-page .form-page .photo-list{gap:8px;}
+  .memory-form-page.creation-page .form-page .photo-add{padding:8px;}
+}
+@media(max-width:380px){.memory-form-page.creation-page .form-page .photo-add span{font-size:.75rem;}.memory-form-page.creation-page .form-page .photo-add svg{width:20px;height:20px;}}
+@media(forced-colors:active){.memory-form-page.creation-page .form-page{background:Canvas;border:1px solid CanvasText;box-shadow:none;}}

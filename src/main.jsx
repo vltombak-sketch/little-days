@@ -239,7 +239,7 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
       navigationPending.current = false;
     }
   }
-  return <div className={`little-days-app ${formScreen && storageStatus === 'ready' ? 'creation-page' : detailScreen ? 'creation-page detail-page' : 'memories-page'}`}>
+  return <div className={`little-days-app ${formScreen && storageStatus === 'ready' ? 'creation-page memory-form-page' : detailScreen ? 'creation-page detail-page' : 'memories-page'}`}>
     <AppHeader onLogout={requestLogout} action={route.screen === 'gallery' &&
       <Button ref={addButton} disabled={storageStatus !== 'ready'} onClick={() => openScreen(newPath)}><Icon name="plus"/>Add memory</Button>}/>
     <main aria-label={route.screen === 'gallery' ? 'Memories' : undefined}>
