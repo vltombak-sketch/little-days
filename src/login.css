@@ -25,6 +25,7 @@
 .login-page .login-photo-7{right:calc(50% - 285px);bottom:22%;}
 .little-days-app.login-page main{position:relative;z-index:2;display:grid;place-items:center;max-width:none;min-height:100svh;margin:0;padding:112px 20px 48px;}
 .login-page .login-panel{width:min(100%,420px);max-width:none;margin:auto;padding:clamp(28px,4vw,40px);border:1px solid rgba(255,255,255,.45);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.17));-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%);box-shadow:0 20px 56px rgba(38,43,40,.13),inset 0 1px rgba(255,255,255,.65);}
+.login-page .login-panel--compact{width:min(100%,380px);}
 .login-page .login-panel h1{font-size:clamp(1.75rem,3vw,2rem);}
 .login-page .login-panel .intro{color:#4f4f4f;}
 .login-page .login-panel .field{margin-bottom:16px;}

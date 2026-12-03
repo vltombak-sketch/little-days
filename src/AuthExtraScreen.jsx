@@ -3,7 +3,7 @@ import {Alert} from '@/components/ui/alert';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {Wordmark} from './AppHeader.jsx';
+import {AuthLayout} from './AuthLayout.jsx';
 
 export function AuthExtraScreen({page, onBack, onSignUp, onForgot, onNewPassword}) {
   const heading = useRef(null);
@@ -54,9 +54,7 @@ export function AuthExtraScreen({page, onBack, onSignUp, onForgot, onNewPassword
     } finally { setPending(false); }
   }
 
-  return <div className="little-days-app creation-page login-page">
-    <main><section className="login-panel" aria-labelledby="auth-title">
-      <p className="login-brand"><Wordmark/></p>
+  return <AuthLayout titleId="auth-title" compact={page !== 'signup' && page !== 'reset'}>
       <h1 id="auth-title" ref={heading} tabIndex="-1">{titles[page]}</h1>
       {page === 'check' && <p className="intro">If confirmation is required, follow the link in your email. Then return to log in.</p>}
       {page === 'invalid' && <p className="intro">This password reset link is invalid or has expired. Request a new one.</p>}
@@ -86,6 +84,5 @@ export function AuthExtraScreen({page, onBack, onSignUp, onForgot, onNewPassword
         {page === 'invalid' && <button type="button" onClick={() => onBack('forgot')}>Request a new link</button>}
         <button type="button" onClick={() => onBack('login')}>Back to log in</button>
       </div>
-    </section></main>
-  </div>;
+  </AuthLayout>;
 }

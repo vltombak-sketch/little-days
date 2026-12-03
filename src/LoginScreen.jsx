@@ -3,21 +3,8 @@ import {Alert} from '@/components/ui/alert';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {Wordmark} from './AppHeader.jsx';
+import {AuthLayout} from './AuthLayout.jsx';
 import {Eye, EyeOff} from 'lucide-react';
-import coastJump from '../materials/login-photos/coast-jump.jpg';
-import cliffRest from '../materials/login-photos/cliff-rest.jpg';
-import coastalWalk from '../materials/login-photos/coastal-walk.jpg';
-import sailing from '../materials/login-photos/sailing.jpg';
-import harborBoats from '../materials/login-photos/harbor-boats.jpg';
-import meadowRun from '../materials/login-photos/meadow-run.jpg';
-import grassTouch from '../materials/login-photos/grass-touch.jpg';
-import windowDance from '../materials/login-photos/window-dance.webp';
-import kitchenDance from '../materials/login-photos/kitchen-dance.webp';
-import cafeAfternoon from '../materials/login-photos/cafe-afternoon.jpg';
-import './login.css';
-
-const ambientPhotos = [coastJump, cliffRest, coastalWalk, sailing, harborBoats, meadowRun, grassTouch, windowDance, kitchenDance, cafeAfternoon];
 
 export function LoginScreen({onLogin, onSignUp, onForgot}) {
   const heading = useRef(null);
@@ -59,13 +46,7 @@ export function LoginScreen({onLogin, onSignUp, onForgot}) {
     }
   }
 
-  return <div className="little-days-app creation-page login-page">
-    <div className="login-photos" aria-hidden="true">{ambientPhotos.map((photo, index) =>
-      <div className={`login-photo login-photo-${index + 1}`} key={index}><img src={photo} alt="" decoding="async"/></div>
-    )}</div>
-    <div className="login-viewport-brand"><Wordmark/></div>
-    <main>
-      <section className="login-panel" aria-labelledby="login-title">
+  return <AuthLayout titleId="login-title">
         <h1 id="login-title" ref={heading} tabIndex="-1">Log in</h1>
         <form onSubmit={submit} noValidate autoComplete="off">
           <div className="field">
@@ -94,7 +75,5 @@ export function LoginScreen({onLogin, onSignUp, onForgot}) {
           <button type="button" onClick={onForgot}>Forgot password?</button>
           <button type="button" onClick={onSignUp}>Sign up</button>
         </div>
-      </section>
-    </main>
-  </div>;
+  </AuthLayout>;
 }
