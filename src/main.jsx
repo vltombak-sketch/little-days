@@ -2,9 +2,10 @@
 import { createRoot } from 'react-dom/client';
 import { localDate, sortMemories, selectFiles, validateMemory, FUTURE_DATE_ERROR, groupMemories } from './memory.js';
 import { deleteMemory, loadMemories, storeMemory, updateMemory } from './memory-storage-supabase.js';
-import { signIn, signOut } from './demo-auth.js';
+import { signIn, signOut, signUp, sendPasswordReset, updatePassword } from './demo-auth.js';
 import { supabase } from './lib/supabase.js';
 import { LoginScreen } from './LoginScreen.jsx';
+import { AuthExtraScreen } from './AuthExtraScreen.jsx';
 import { AppHeader } from './AppHeader.jsx';
 import { MemoryPhotoGallery } from './MemoryPhotoGallery.jsx';
 import { Button } from '@/components/ui/button';
@@ -489,16 +490,33 @@ function MemoryForm({memory,initialPhotos,onCancel,onSave,leaveGuard}) {
 }
 function App() {
   const [userId, setUserId] = useState(undefined);
+  const [authPage, setAuthPage] = useState('login');
+  const [recoveryIntent, setRecoveryIntent] = useState(() => new URLSearchParams(location.search).get('auth') === 'recovery');
+  const [recoveryStatus, setRecoveryStatus] = useState('checking');
   const [logoutError, setLogoutError] = useState(false);
   const focusOnEntry = useRef(false);
 
   useEffect(() => {
     if (!supabase) {
       setUserId(null);
+      if (recoveryIntent) setRecoveryStatus('invalid');
       return;
     }
     const {data: {subscription}} = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        try { sessionStorage.setItem('little-days-recovery-active', '1'); } catch { /* Current page still works. */ }
+        setRecoveryStatus('ready');
+        setUserId(session?.user?.id || null);
+        return;
+      }
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+        if (recoveryIntent && event === 'INITIAL_SESSION') {
+          const linkError = new URLSearchParams(location.search).has('error') ||
+            new URLSearchParams(location.hash.slice(1)).has('error');
+          let verified = false;
+          try { verified = sessionStorage.getItem('little-days-recovery-active') === '1'; } catch { /* ignored */ }
+          setRecoveryStatus(session && verified && !linkError ? 'ready' : 'invalid');
+        }
         if (event === 'SIGNED_IN' && location.hash === '#/login') replaceRoute(galleryPath);
         if (event === 'SIGNED_OUT') replaceRoute('#/login');
         setUserId(session?.user?.id || null);
@@ -532,10 +550,46 @@ function App() {
     }
   }
 
+  async function finishRecovery(password) {
+    await updatePassword(password);
+    await signOut();
+    try { sessionStorage.removeItem('little-days-recovery-active'); } catch { /* ignored */ }
+    history.replaceState(null, '', `${location.pathname}#/login`);
+    setRecoveryIntent(false);
+    setRecoveryStatus('checking');
+    setUserId(null);
+    setAuthPage('done');
+  }
+
+  async function leaveAuthPage(destination) {
+    if (recoveryIntent && userId) {
+      try { await signOut(); } catch { /* Local session may already be gone. */ }
+    }
+    try { sessionStorage.removeItem('little-days-recovery-active'); } catch { /* ignored */ }
+    if (recoveryIntent) history.replaceState(null, '', `${location.pathname}#/login`);
+    setRecoveryIntent(false);
+    setRecoveryStatus('checking');
+    setUserId(null);
+    setAuthPage(destination);
+  }
+
+  if (recoveryIntent) {
+    if (recoveryStatus === 'checking') return <div className="little-days-app creation-page login-page"><main role="status">Checking reset link…</main></div>;
+    return <AuthExtraScreen page={recoveryStatus === 'ready' ? 'reset' : 'invalid'}
+      onBack={leaveAuthPage} onNewPassword={finishRecovery}/>;
+  }
+
   if (userId === undefined) return <div className="little-days-app creation-page login-page"><main role="status">Loading session…</main></div>;
   return userId
     ? <MemoriesApp key={userId} userId={userId} onLogout={logout} logoutError={logoutError} focusOnEntry={focusOnEntry.current}/>
-    : <LoginScreen onLogin={login}/>;
+    : authPage === 'login' ? <LoginScreen onLogin={login}
+      onSignUp={() => setAuthPage('signup')} onForgot={() => setAuthPage('forgot')}/>
+      : <AuthExtraScreen key={authPage} page={authPage} onBack={leaveAuthPage}
+        onSignUp={async credentials => {
+          const result = await signUp(credentials);
+          if (result.needsConfirmation) setAuthPage('check');
+        }}
+        onForgot={sendPasswordReset}/>;
 }
 
 createRoot(document.getElementById('root')).render(<App/>);

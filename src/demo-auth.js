@@ -15,3 +15,29 @@ export async function signOut() {
   const {error} = await supabase.auth.signOut({scope: 'local'});
   if (error) throw error;
 }
+
+const appUrl = () => `${window.location.origin}${window.location.pathname}`;
+
+export async function signUp({email, password}) {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const {data, error} = await supabase.auth.signUp({
+    email: email.trim(), password,
+    options: {emailRedirectTo: appUrl()},
+  });
+  if (error) throw error;
+  return {needsConfirmation: !data.session};
+}
+
+export async function sendPasswordReset(email) {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${appUrl()}?auth=recovery`,
+  });
+  if (error) throw error;
+}
+
+export async function updatePassword(password) {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const {error} = await supabase.auth.updateUser({password});
+  if (error) throw error;
+}

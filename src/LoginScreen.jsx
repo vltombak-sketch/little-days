@@ -5,7 +5,7 @@ import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Wordmark} from './AppHeader.jsx';
 
-export function LoginScreen({onLogin}) {
+export function LoginScreen({onLogin, onSignUp, onForgot}) {
   const heading = useRef(null);
   const emailInput = useRef(null);
   const passwordInput = useRef(null);
@@ -67,6 +67,10 @@ export function LoginScreen({onLogin}) {
           {errors.form && <Alert as="p" variant="destructive">{errors.form}</Alert>}
           <Button type="submit" disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</Button>
         </form>
+        <div className="auth-links">
+          <button type="button" onClick={onForgot}>Forgot password?</button>
+          <button type="button" onClick={onSignUp}>Sign up</button>
+        </div>
       </section>
     </main>
   </div>;
