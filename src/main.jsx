@@ -1,7 +1,7 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { localDate, sortMemories, selectFiles, validateMemory, FUTURE_DATE_ERROR, groupMemories } from './memory.js';
-import { deleteMemory, loadMemories, storeMemory, updateMemory } from './memory-storage.js';
+import { deleteMemory, loadMemories, storeMemory, updateMemory } from './memory-storage-supabase.js';
 import { signIn, signOut } from './demo-auth.js';
 import { supabase } from './lib/supabase.js';
 import { LoginScreen } from './LoginScreen.jsx';
@@ -41,7 +41,7 @@ function Icon({name, ...props}) {
   const Component=components[name];
   return <Component size={20} strokeWidth={1.75} aria-hidden="true" {...props}/>;
 }
-function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
+function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
   const [memories, setMemories] = useState([]);
   const [storageStatus, setStorageStatus] = useState('loading');
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -74,11 +74,13 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
     async function load() {
       const loadedPhotos = new Map();
       try {
-        const {memories, photos} = await loadMemories();
+        const {memories, photos} = await loadMemories(userId);
         if (cancelled) return;
         for (const photo of photos) {
           loadedPhotos.set(photo.id, {...photo, url: URL.createObjectURL(photo.blob)});
         }
+        photoStore.current.forEach(photo => URL.revokeObjectURL(photo.url));
+        photoStore.current.clear();
         for (const [id, photo] of loadedPhotos) photoStore.current.set(id, photo);
         setMemories(memories);
         setStorageStatus('ready');
@@ -89,7 +91,7 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
     }
     load();
     return () => { cancelled = true; };
-  }, [loadAttempt]);
+  }, [loadAttempt, userId]);
   useEffect(() => {
     history.replaceState(entry.current, '', entry.current.path);
     async function pop(event) {
@@ -191,15 +193,15 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
     const memory = {id, date:draft.date, description:draft.description, photos:draft.photos.map(photo => photo.id), createdAt:now, updatedAt:now};
-    await storeMemory(memory, draft.photos);
+    const savedMemory = await storeMemory(memory, draft.photos, userId);
     draft.photos.forEach(photo => photoStore.current.set(photo.id, photo));
-    setMemories(previous => sortMemories([...previous, memory]));
+    setMemories(previous => sortMemories([...previous, savedMemory]));
     focusSaved.current=true;
     setSaved({type:'created',id,date:draft.date}); setHighlight(id);
     setToast({message:'Memory saved',id});
   }
   async function saveEdit(draft) {
-    const result = await updateMemory(memory, draft);
+    const result = await updateMemory(memory, draft, userId);
     releasePhotos(result.removedPhotoIds);
     draft.photos.forEach(photo => photoStore.current.set(photo.id, photo));
     setMemories(previous => sortMemories(previous.map(item => item.id === memory.id ? result.memory : item)));
@@ -209,7 +211,7 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
   async function removeMemory() {
     deleting.current = true;
     try {
-      const {removedPhotoIds} = await deleteMemory(memory);
+      const {removedPhotoIds} = await deleteMemory(memory, userId);
       releasePhotos(removedPhotoIds);
       setMemories(previous => previous.filter(item => item.id !== memory.id));
       setSaved({type:'deleted'});
@@ -223,7 +225,7 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
     if (!galleryDelete || galleryDeletePending) return;
     setGalleryDeletePending(true); setGalleryDeleteError(false);
     try {
-      const {removedPhotoIds}=await deleteMemory(galleryDelete);
+      const {removedPhotoIds}=await deleteMemory(galleryDelete, userId);
       releasePhotos(removedPhotoIds);
       setMemories(previous=>previous.filter(item=>item.id!==galleryDelete.id));
       setGalleryDelete(null); setToast({message:'Memory deleted'});
@@ -244,12 +246,12 @@ function MemoriesApp({onLogout, logoutError, focusOnEntry}) {
     <AppHeader onLogout={requestLogout} action={route.screen === 'gallery' &&
       <Button ref={addButton} disabled={storageStatus !== 'ready'} onClick={() => openScreen(newPath)}><Icon name="plus"/>Add memory</Button>}/>
     <main aria-label={route.screen === 'gallery' ? 'Memories' : undefined}>
-    {logoutError && <Alert as="p" variant="destructive">Could not end the demo session. Please try again.</Alert>}
+    {logoutError && <Alert as="p" variant="destructive">Could not log out. Please try again.</Alert>}
     {storageStatus !== 'ready' ? <>
       {detailScreen && <Button variant="ghost" className="back" onClick={() => closeScreen(galleryPath)}><Icon name="back"/>Back</Button>}
       {detailScreen && <section className="page-heading"><h1>Memory</h1></section>}
       {storageStatus === 'loading' ? <p role="status">{detailScreen ? 'Loading memory…' : 'Loading memories…'}</p> : <>
-        <Alert as="p" variant="destructive">{detailScreen ? 'This memory could not be loaded.' : 'Your memories could not be loaded.'} Check that this browser allows site storage, then try again.</Alert>
+        <Alert as="p" variant="destructive">{detailScreen ? 'This memory could not be loaded.' : 'Your memories could not be loaded.'} Check your connection and try again.</Alert>
         <Button variant="outline" onClick={() => {setStorageStatus('loading');setLoadAttempt(attempt => attempt + 1);}}>Try again</Button>
       </>}
     </> : formScreen ? <MemoryForm key={path} memory={editing ? memory : null}
@@ -450,9 +452,7 @@ function MemoryForm({memory,initialPhotos,onCancel,onSave,leaveGuard}) {
     } catch (error) {
       saving.current=false;
       setSavePending(false);
-      setErrors({save:error?.name === 'QuotaExceededError'
-        ? 'Browser storage is full. Free up space and try again. Your photos and text are still here.'
-        : 'Your memory could not be saved. Photos and text are still here. Please try again.'});
+      setErrors({save:'Your memory could not be saved. Check your connection and try again. Your photos and text are still here.'});
       return;
     }
     owned.current.clear();
@@ -488,18 +488,20 @@ function MemoryForm({memory,initialPhotos,onCancel,onSave,leaveGuard}) {
   </section></>;
 }
 function App() {
-  const [signedIn, setSignedIn] = useState(null);
+  const [userId, setUserId] = useState(undefined);
   const [logoutError, setLogoutError] = useState(false);
   const focusOnEntry = useRef(false);
 
   useEffect(() => {
     if (!supabase) {
-      setSignedIn(false);
+      setUserId(null);
       return;
     }
     const {data: {subscription}} = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
-        setSignedIn(Boolean(session));
+        if (event === 'SIGNED_IN' && location.hash === '#/login') replaceRoute(galleryPath);
+        if (event === 'SIGNED_OUT') replaceRoute('#/login');
+        setUserId(session?.user?.id || null);
       }
     });
     return () => subscription.unsubscribe();
@@ -515,7 +517,7 @@ function App() {
     if (result.error) return result;
     replaceRoute(galleryPath);
     focusOnEntry.current = true;
-    setSignedIn(true);
+    setUserId(result.userId);
     return result;
   }
 
@@ -524,15 +526,15 @@ function App() {
       await signOut();
       replaceRoute('#/login');
       setLogoutError(false);
-      setSignedIn(false);
+      setUserId(null);
     } catch {
       setLogoutError(true);
     }
   }
 
-  if (signedIn === null) return <div className="little-days-app creation-page login-page"><main role="status">Loading session…</main></div>;
-  return signedIn
-    ? <MemoriesApp onLogout={logout} logoutError={logoutError} focusOnEntry={focusOnEntry.current}/>
+  if (userId === undefined) return <div className="little-days-app creation-page login-page"><main role="status">Loading session…</main></div>;
+  return userId
+    ? <MemoriesApp key={userId} userId={userId} onLogout={logout} logoutError={logoutError} focusOnEntry={focusOnEntry.current}/>
     : <LoginScreen onLogin={login}/>;
 }
 
