@@ -2,7 +2,8 @@
 import { createRoot } from 'react-dom/client';
 import { localDate, sortMemories, selectFiles, validateMemory, FUTURE_DATE_ERROR, groupMemories } from './memory.js';
 import { deleteMemory, loadMemories, storeMemory, updateMemory } from './memory-storage.js';
-import { getSession, signIn, signOut } from './demo-auth.js';
+import { signIn, signOut } from './demo-auth.js';
+import { supabase } from './lib/supabase.js';
 import { LoginScreen } from './LoginScreen.jsx';
 import { AppHeader } from './AppHeader.jsx';
 import { MemoryPhotoGallery } from './MemoryPhotoGallery.jsx';
@@ -487,9 +488,22 @@ function MemoryForm({memory,initialPhotos,onCancel,onSave,leaveGuard}) {
   </section></>;
 }
 function App() {
-  const [signedIn, setSignedIn] = useState(getSession);
+  const [signedIn, setSignedIn] = useState(null);
   const [logoutError, setLogoutError] = useState(false);
   const focusOnEntry = useRef(false);
+
+  useEffect(() => {
+    if (!supabase) {
+      setSignedIn(false);
+      return;
+    }
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+        setSignedIn(Boolean(session));
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   function replaceRoute(path) {
     const index = history.state?.littleDays ? history.state.index : 0;
@@ -497,11 +511,12 @@ function App() {
   }
 
   async function login(credentials) {
-    if (!await signIn(credentials)) return false;
+    const result = await signIn(credentials);
+    if (result.error) return result;
     replaceRoute(galleryPath);
     focusOnEntry.current = true;
     setSignedIn(true);
-    return true;
+    return result;
   }
 
   async function logout() {
@@ -515,6 +530,7 @@ function App() {
     }
   }
 
+  if (signedIn === null) return <div className="little-days-app creation-page login-page"><main role="status">Loading session…</main></div>;
   return signedIn
     ? <MemoriesApp onLogout={logout} logoutError={logoutError} focusOnEntry={focusOnEntry.current}/>
     : <LoginScreen onLogin={login}/>;

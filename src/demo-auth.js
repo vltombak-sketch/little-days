@@ -1,22 +1,17 @@
-const sessionKey = 'little-days-demo-session';
-const demoEmail = 'demo@littledays.app';
-// Public test credential for the classroom prototype.
-const demoPassword = 'LittleDaysDemo26';
-
-export function getSession() {
-  try {
-    return sessionStorage.getItem(sessionKey) === '1';
-  } catch {
-    return false;
-  }
-}
+import { supabase } from './lib/supabase.js';
 
 export async function signIn({email, password}) {
-  if (email.trim().toLowerCase() !== demoEmail || password !== demoPassword) return false;
-  sessionStorage.setItem(sessionKey, '1');
-  return true;
+  if (!supabase) return {error: 'Supabase is not configured. Add the project URL and publishable key to .env.local.'};
+  const {error} = await supabase.auth.signInWithPassword({email: email.trim(), password});
+  if (!error) return {error: null};
+  if (error.code === 'invalid_credentials') return {error: 'Incorrect email or password.'};
+  if (error.code === 'email_not_confirmed') return {error: 'Confirm your email before logging in.'};
+  if (error.status === 429) return {error: 'Too many attempts. Wait a moment and try again.'};
+  return {error: 'Could not log in. Check your connection and try again.'};
 }
 
 export async function signOut() {
-  sessionStorage.removeItem(sessionKey);
+  if (!supabase) return;
+  const {error} = await supabase.auth.signOut({scope: 'local'});
+  if (error) throw error;
 }

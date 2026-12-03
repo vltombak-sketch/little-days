@@ -34,11 +34,10 @@ export function LoginScreen({onLogin}) {
     setErrors({});
     setPending(true);
     try {
-      if (!await onLogin({email:email.value, password:password.value})) {
-        setErrors({form:'Incorrect email or password.'});
-      }
+      const result = await onLogin({email:email.value, password:password.value});
+      if (result.error) setErrors({form:result.error});
     } catch {
-      setErrors({form:'Could not start the demo session. Check that this browser allows site storage, then try again.'});
+      setErrors({form:'Could not log in. Check your connection and try again.'});
     } finally {
       password.value = '';
       setPending(false);
@@ -50,7 +49,6 @@ export function LoginScreen({onLogin}) {
       <section className="login-panel" aria-labelledby="login-title">
         <p className="login-brand"><Wordmark/></p>
         <h1 id="login-title" ref={heading} tabIndex="-1">Log in</h1>
-        <p className="intro">Demo mode. No real account is created.</p>
         <form onSubmit={submit} noValidate autoComplete="off">
           <div className="field">
             <Label htmlFor="login-email">Email</Label>
@@ -67,7 +65,7 @@ export function LoginScreen({onLogin}) {
             {errors.password && <p id="login-password-error" className="field-error" role="alert">{errors.password}</p>}
           </div>
           {errors.form && <Alert as="p" variant="destructive">{errors.form}</Alert>}
-          <Button type="submit" disabled={pending}>Log in</Button>
+          <Button type="submit" disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</Button>
         </form>
       </section>
     </main>
