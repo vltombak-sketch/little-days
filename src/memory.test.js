@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { localDate, sortMemories, validateFiles, validateMemory, selectFiles, MAX_SIZE, groupMemories } from './memory.js';
+import { localDate, sortMemories, validateFiles, validateMemory, selectFiles, MAX_SIZE, groupMemories, filterMemoryGroups } from './memory.js';
 
 test('past memories sort by memory date; same-day records sort by creation time without mutating input', () => {
   const memories = [
@@ -77,6 +77,23 @@ test('month groups use memory date, preserve chronology within a day, and do not
   assert.deepEqual(groups.flatMap(g=>g.memories.map(m=>m.id)),['late','early','oct','old']);
   assert.equal(input[0].id,'old');
   assert.deepEqual(groupMemories([]),[]);
+});
+test('month filter distinguishes years and preserves the order within the selected group', () => {
+  const groups = groupMemories([
+    {id: 'old', date: '2025-11-03', createdAt: '2026-11-05T10:00:00Z'},
+    {id: 'earlier', date: '2026-11-02', createdAt: '2026-11-03T10:00:00Z'},
+    {id: 'later', date: '2026-11-02', createdAt: '2026-11-04T10:00:00Z'},
+  ]);
+  const filtered = filterMemoryGroups(groups, '2026-11');
+  assert.equal(filtered.selectedMonth, '2026-11');
+  assert.deepEqual(filtered.visibleGroups.map(group => group.key), ['2026-11']);
+  assert.deepEqual(filtered.visibleGroups[0].memories.map(memory => memory.id), ['later', 'earlier']);
+  assert.deepEqual(filterMemoryGroups(groups, '').visibleGroups, groups);
+});
+test('month filter falls back to all available groups when a month disappears', () => {
+  const groups = groupMemories([{id: 'moved', date: '2026-10-31', createdAt: '2026-11-03T10:00:00Z'}]);
+  assert.deepEqual(filterMemoryGroups(groups, '2026-11'), {selectedMonth: '', visibleGroups: groups});
+  assert.deepEqual(filterMemoryGroups([], '2026-11'), {selectedMonth: '', visibleGroups: []});
 });
 test('sequential masonry preserves top-edge order and separates all rectangles', async () => {
  const {placeCards}=await import('./masonry.js');

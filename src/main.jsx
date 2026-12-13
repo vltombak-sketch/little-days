@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { localDate, sortMemories, selectFiles, validateMemory, FUTURE_DATE_ERROR, groupMemories } from './memory.js';
+import { localDate, sortMemories, selectFiles, validateMemory, FUTURE_DATE_ERROR } from './memory.js';
 import { deleteMemory, loadMemories, storeMemory, updateMemory } from './memory-storage-supabase.js';
 import { signIn, signOut, signUp, sendPasswordReset, updatePassword } from './demo-auth.js';
 import { supabase } from './lib/supabase.js';
@@ -9,6 +9,7 @@ import { AuthExtraScreen } from './AuthExtraScreen.jsx';
 import { AppHeader } from './AppHeader.jsx';
 import { MemoryPhotoGallery } from './MemoryPhotoGallery.jsx';
 import { GalleryEmpty, GalleryLoading } from './GalleryMotion.jsx';
+import { MemoryMonthFilter, useMemoryMonthFilter } from './MemoryMonthFilter.jsx';
 import { animateGalleryReflow, captureGalleryPositions, dissolvePhoto } from './photo-dissolve.js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,6 +48,7 @@ function Icon({name, ...props}) {
 function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
   const [memories, setMemories] = useState([]);
   const [storageStatus, setStorageStatus] = useState('loading');
+  const {groups, selectedMonth, visibleGroups, setMonth} = useMemoryMonthFilter(memories, userId, storageStatus === 'ready');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [path, setPath] = useState(() => historyEntry(location.hash, history.state).path);
   const route = readRoute(path);
@@ -147,7 +149,7 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
       card?.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     }
     reveal();
-    card?.focus({preventScroll:true});
+    (card ?? addButton.current)?.focus({preventScroll:true});
     // Correct the target once if an uncached cover obtains its real height after the initial layout.
     const group = card?.closest('.memory-grid');
     const settle = () => {if (card?.querySelector('img')?.complete) {reveal();group?.removeEventListener('masonrylayout',settle);}};
@@ -295,9 +297,17 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
       photos={memory?.photos.map(id => photoStore.current.get(id))}
       updated={saved?.type === 'updated' && saved.id === route.id}
       onBack={() => closeScreen(galleryPath)} onEdit={() => openScreen(`${memoryPath(route.id)}/edit`)} onDelete={removeMemory}/>
-    : <>
-      {memories.length === 0 ? <GalleryEmpty onAdd={() => openScreen(newPath)} /> : <section ref={gallery} className="memory-groups gallery-arrived" aria-label="Your memories">{groupMemories(memories).map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}><h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2><MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory} photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id} departure={departures[memory.id]} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)} onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery></section>)}</section>}
-    </>}</main>
+    : memories.length === 0 ? <GalleryEmpty onAdd={() => openScreen(newPath)} /> :
+      <section ref={gallery} className="memory-groups gallery-arrived" aria-label="Your memories">
+        <MemoryMonthFilter groups={groups} month={selectedMonth} onChange={setMonth} />
+        {visibleGroups.map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}>
+          <h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2>
+          <MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory}
+            photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id}
+            departure={departures[memory.id]} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)}
+            onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery>
+        </section>)}
+      </section>}</main>
     {toast && <div className="memory-toast" role="status"><span>{toast.message}</span>{toast.id && <button onClick={()=>{setToast(null);openScreen(memoryPath(toast.id));}}>View</button>}</div>}
     <AlertDialog open={Boolean(galleryDelete)} onOpenChange={open=>{if(!open&&!galleryDeletePending)setGalleryDelete(null);}}><AlertDialogContent><AlertDialogTitle>Delete memory?</AlertDialogTitle><AlertDialogDescription>This memory and its photos will be permanently deleted.</AlertDialogDescription>{galleryDeleteError && <p role="alert">This memory could not be deleted. Please try again.</p>}<div className="discard-footer"><AlertDialogCancel disabled={galleryDeletePending}>Cancel</AlertDialogCancel><AlertDialogAction onClick={event=>{event.preventDefault();removeGalleryMemory();}} disabled={galleryDeletePending}>Delete memory</AlertDialogAction></div></AlertDialogContent></AlertDialog>
     

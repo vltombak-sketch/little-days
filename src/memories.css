@@ -110,3 +110,65 @@ html:has(.memories-page){font-size:100%;}
 @keyframes dissolve-caption {
   to { opacity: 0; }
 }
+
+.memories-page .memory-month-filter {
+  display: inline-grid;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 24px;
+  color: var(--foreground);
+}
+
+.memory-month-filter select {
+  grid-area: 1 / 1;
+  appearance: none;
+  field-sizing: content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 22px 0 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: 500 .875rem/1.4 var(--font-system);
+  cursor: pointer;
+}
+
+.memory-month-filter .month-filter-chevron {
+  grid-area: 1 / 1;
+  justify-self: end;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .memories-page .memory-month-filter:hover { color: var(--muted-foreground); }
+}
+
+@supports (appearance: base-select) {
+  .memory-month-filter select,
+  .memory-month-filter select::picker(select) { appearance: base-select; }
+
+  .memory-month-filter select { display: flex; align-items: center; }
+
+  .memory-month-filter select::picker-icon { display: none; }
+
+  .memory-month-filter select::picker(select) {
+    min-width: max-content;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 6px 22px rgb(0 0 0 / 9%);
+  }
+
+  .memory-month-filter option {
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+
+  .memory-month-filter option:is(:hover, :focus-visible, :checked) { background: var(--muted); }
+}

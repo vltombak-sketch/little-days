@@ -21,6 +21,12 @@ export function groupMemories(memories) {
   }
   return groups;
 }
+export function filterMemoryGroups(groups, month) {
+  const selected = groups.find(group => group.key === month);
+  return selected
+    ? {selectedMonth: selected.key, visibleGroups: [selected]}
+    : {selectedMonth: '', visibleGroups: groups};
+}
 export function validateFiles(files, currentCount) {
   if (files.length + currentCount > MAX_PHOTOS) return 'Choose up to 3 photos per memory.';
   if (files.some(file => !TYPES.includes(file.type))) return 'Please choose JPEG, PNG or WebP photos.';
