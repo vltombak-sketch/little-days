@@ -55,3 +55,9 @@ secrets.json
 # Local Git audit reports
 /файлы-для-коммита.txt
 /git-status.txt
+
+# Internal project records and original login photos
+/journal.md
+/submission-intermediate/
+/план-*.md
+/materials/login-photos-originals/
