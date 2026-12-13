@@ -8,6 +8,7 @@ import { LoginScreen } from './LoginScreen.jsx';
 import { AuthExtraScreen } from './AuthExtraScreen.jsx';
 import { AppHeader } from './AppHeader.jsx';
 import { MemoryPhotoGallery } from './MemoryPhotoGallery.jsx';
+import { GalleryEmpty, GalleryLoading } from './GalleryMotion.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -251,7 +252,9 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
     {storageStatus !== 'ready' ? <>
       {detailScreen && <Button variant="ghost" className="back" onClick={() => closeScreen(galleryPath)}><Icon name="back"/>Back</Button>}
       {detailScreen && <section className="page-heading"><h1>Memory</h1></section>}
-      {storageStatus === 'loading' ? <p role="status">{detailScreen ? 'Loading memory…' : 'Loading memories…'}</p> : <>
+      {storageStatus === 'loading' ? (route.screen === 'gallery'
+        ? <GalleryLoading />
+        : <p role="status">{detailScreen ? 'Loading memory…' : 'Loading memories…'}</p>) : <>
         <Alert as="p" variant="destructive">{detailScreen ? 'This memory could not be loaded.' : 'Your memories could not be loaded.'} Check your connection and try again.</Alert>
         <Button variant="outline" onClick={() => {setStorageStatus('loading');setLoadAttempt(attempt => attempt + 1);}}>Try again</Button>
       </>}
@@ -264,7 +267,7 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
       updated={saved?.type === 'updated' && saved.id === route.id}
       onBack={() => closeScreen(galleryPath)} onEdit={() => openScreen(`${memoryPath(route.id)}/edit`)} onDelete={removeMemory}/>
     : <>
-      {memories.length === 0 ? <section className="empty-state"><div className="empty-icon" aria-hidden="true"><Icon name="photo" width="32" height="32"/></div><h2>No memories yet</h2><p>Add a few photos to start your collection.</p><Button variant="ghost" onClick={() => openScreen(newPath)}>Add your first memory</Button></section> : <section className="memory-groups" aria-label="Your memories">{groupMemories(memories).map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}><h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2><MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory} photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)} onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery></section>)}</section>}
+      {memories.length === 0 ? <GalleryEmpty onAdd={() => openScreen(newPath)} /> : <section className="memory-groups gallery-arrived" aria-label="Your memories">{groupMemories(memories).map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}><h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2><MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory} photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)} onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery></section>)}</section>}
     </>}</main>
     {toast && <div className="memory-toast" role="status"><span>{toast.message}</span>{toast.id && <button onClick={()=>{setToast(null);openScreen(memoryPath(toast.id));}}>View</button>}</div>}
     <AlertDialog open={Boolean(galleryDelete)} onOpenChange={open=>{if(!open&&!galleryDeletePending)setGalleryDelete(null);}}><AlertDialogContent><AlertDialogTitle>Delete memory?</AlertDialogTitle><AlertDialogDescription>This memory and its photos will be permanently deleted.</AlertDialogDescription>{galleryDeleteError && <p role="alert">This memory could not be deleted. Please try again.</p>}<div className="discard-footer"><AlertDialogCancel disabled={galleryDeletePending}>Cancel</AlertDialogCancel><AlertDialogAction onClick={event=>{event.preventDefault();removeGalleryMemory();}} disabled={galleryDeletePending}>Delete memory</AlertDialogAction></div></AlertDialogContent></AlertDialog>

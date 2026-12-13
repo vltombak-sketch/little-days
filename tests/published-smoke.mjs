@@ -41,7 +41,7 @@ if (!email || !password) {
 
     stage = 'check gallery controls and errors';
     const collection = gallery.getByRole('region', { name: 'Your memories', exact: true });
-    const empty = gallery.getByRole('heading', { name: 'No memories yet', exact: true });
+    const empty = gallery.getByRole('heading', { name: 'Your little days start here', exact: true });
     await collection.or(empty).waitFor();
     await page.getByRole('button', { name: 'Log out', exact: true }).waitFor();
     if (pageErrors || await page.getByRole('alert').count()) throw new Error();

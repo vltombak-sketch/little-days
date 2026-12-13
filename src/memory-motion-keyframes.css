@@ -1,0 +1,20 @@
+@keyframes memory-orbit {
+  0% { opacity: 0; transform: translate(-50%, -50%) perspective(500px) translateZ(-100px) scale(.27); animation-timing-function: cubic-bezier(.15, .65, .28, 1); }
+  18% { opacity: 1; }
+  42% {
+    transform: translate(calc(-50% + var(--arc-x) * var(--arc-unit) * .62), calc(-50% + var(--arc-y) * 2.4px - 28px))
+      perspective(500px) translateZ(calc(var(--depth) * 48px)) rotateY(calc(var(--angle) * 1.5)) rotate(calc(var(--angle) - 13deg)) scale(var(--scale));
+    animation-timing-function: cubic-bezier(.24, .2, .4, 1);
+  }
+  61% {
+    transform: translate(calc(-50% + var(--arc-x) * var(--arc-unit)), calc(-50% + var(--arc-y) * 3px))
+      perspective(500px) translateZ(calc(var(--depth) * 30px)) rotate(var(--angle)) scale(var(--scale));
+    animation-timing-function: var(--orbit-finish, cubic-bezier(.55, .02, .25, 1));
+  }
+  100% { transform: translate(calc(-50% + var(--stack-x)), -50%) rotate(var(--stack-angle)) scale(.43); }
+}
+
+@keyframes memory-unfold {
+  from { opacity: 0; transform: perspective(460px) translateZ(-95px) rotateY(calc(-2 * var(--angle))) rotate(calc(-1 * var(--angle))) scale(.72); }
+  to { opacity: 1; transform: perspective(460px) translateZ(0) rotateY(0) rotate(0); }
+}
