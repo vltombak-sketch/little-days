@@ -1,0 +1,49 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Animation lab — Little Days</title>
+  </head>
+  <body>
+    <main class="lab">
+      <header class="lab-header">
+        <a class="wordmark" href="../">little <span>days</span></a>
+        <h1>Animation lab</h1>
+      </header>
+      <nav aria-label="Animation prototypes">
+        <button type="button" data-variant="orbit" aria-pressed="true">Memory Orbit</button>
+        <button type="button" data-variant="constellation" aria-pressed="false">Memory Constellation</button>
+        <button type="button" data-variant="first" aria-pressed="false">The First Memory</button>
+      </nav>
+      <section aria-labelledby="preview-title">
+        <div class="preview-header">
+          <div>
+            <p id="preview-category">Loading</p>
+            <h2 id="preview-title" aria-live="polite">Memory Orbit</h2>
+          </div>
+          <button type="button" id="replay">Replay</button>
+        </div>
+        <div id="preview" data-variant="orbit">
+          <div id="photos" aria-hidden="true"></div>
+          <div id="empty" class="panel" hidden>
+            <h3 id="constellation-heading" hidden><span>Your little days</span><br /><span>start here</span></h3>
+            <h3 id="first-memory-heading">No memories yet</h3>
+            <p>Make a little room for today.</p>
+            <button type="button" id="add" hidden>Add your first memory</button>
+          </div>
+          <div id="editor" class="panel" hidden inert>
+            <button type="button" id="back">← Back</button>
+            <h3 id="editor-title" tabindex="-1">Add a memory</h3>
+            <form id="memory-form">
+              <label>Date <input type="date" name="date" /></label>
+              <label>Photos <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp" /></label>
+              <label>Note <textarea name="note" rows="2" maxlength="1000"></textarea></label>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

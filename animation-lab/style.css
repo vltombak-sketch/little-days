@@ -1,0 +1,123 @@
+:root {
+  color: #171717;
+  background: #fff;
+  font: 16px/1.45 system-ui, sans-serif;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+.lab { max-width: 68rem; margin: auto; padding: clamp(1rem, 5vw, 3.5rem); }
+.lab-header { margin-bottom: 1.6rem; }
+.wordmark { color: inherit; text-decoration: none; font-size: 1.2rem; font-weight: 700; letter-spacing: -.06em; }
+.wordmark span { font-weight: 400; }
+h1, h2, h3 { margin: 0; line-height: 1.04; font-weight: 580; letter-spacing: -.055em; }
+h1 { margin-top: .45em; font-size: clamp(2.2rem, 6vw, 4.1rem); }
+h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
+h3 { font-size: clamp(1.65rem, 4.4vw, 2.75rem); }
+nav { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.8rem; }
+button {
+  min-height: 44px;
+  padding: .5rem .9rem;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .875rem;
+  color: inherit;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover { border-color: #888; }
+button[aria-pressed="true"], #add { color: #fff; border-color: #171717; background: #171717; }
+:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
+
+.preview-header { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+#preview-category { margin: 0 0 .32rem; color: #666; font-size: .8rem; }
+
+#preview {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(26rem, 58vw, 34rem);
+  margin-top: .9rem;
+  overflow: hidden;
+  border: 1px solid #ecece9;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 43%, #fff 20%, #faf9f7 100%);
+  --arc-unit: clamp(1.8px, .72vw, 7px);
+}
+#photos { position: absolute; inset: 0; pointer-events: none; }
+.photo {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(4.1rem, 16vw, 10.3rem);
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -50%) rotate(var(--angle)) scale(var(--scale));
+  transition: left .8s var(--out), top .8s var(--out), transform .8s var(--out), opacity .55s ease;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: .4rem;
+  box-shadow: 0 .65rem 1.6rem #21180f24;
+}
+
+[data-variant="orbit"] .photo {
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--stack-x)), -50%) rotate(var(--stack-angle)) scale(.43);
+  animation: memory-orbit 1.03s both var(--delay-orbit);
+}
+
+
+[data-variant="constellation"] .photo img, [data-variant="first"] .photo img {
+  animation: memory-unfold .86s var(--out) var(--delay-reveal) backwards;
+}
+[data-variant="constellation"] .photo {
+  translate: calc(var(--pointer-x, 0) * var(--depth) * 8px) calc(var(--pointer-y, 0) * var(--depth) * 7px);
+  transition: translate .55s var(--out);
+}
+
+
+.panel { position: absolute; z-index: 1; top: 50%; left: 50%; translate: -50% -50%; }
+#empty { width: min(19rem, 75%); text-align: center; transition: opacity .32s ease, transform .5s var(--out); }
+#preview[data-variant="constellation"] { min-height: 41rem; }
+[data-variant="constellation"] #empty { translate: -50% calc(-50% + 35px); }
+#empty p { margin: .55rem 0 .95rem; color: #666; }
+#constellation-heading span { white-space: nowrap; }
+#editor {
+  width: min(24rem, calc(100% - 2rem));
+  padding: clamp(.85rem, 4vw, 1.5rem);
+  border: 1px solid #e8e8e8;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1rem 3rem #241a1011;
+  transition: opacity .45s ease, transform .55s var(--out);
+}
+[data-view="empty"] #editor { opacity: 0; pointer-events: none; transform: translateY(20px) scale(.97); }
+[data-view="form"] #editor { transition-delay: .16s, .16s; }
+[data-view="form"] #empty { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+[data-view="form"] .photo {
+  left: calc(50% + (var(--x) - 50%) * 1.85);
+  top: calc(50% + (var(--y) - 50%) * 1.52);
+  opacity: .16;
+  transform: translate(-50%, -50%) rotate(calc(var(--angle) * 1.7)) scale(.8);
+}
+#back { margin-bottom: .6rem; }
+form { display: grid; gap: .65rem; margin-top: .9rem; }
+label { display: grid; gap: .2rem; font-size: .85rem; }
+input, textarea { min-width: 0; width: 100%; padding: .45rem; border: 1px solid #d8d8d8; border-radius: .35rem; color: inherit; background: #fff; font: inherit; }
+textarea { resize: vertical; max-height: 5rem; }
+
+@media (max-width: 540px) {
+  .photo { width: clamp(3.35rem, 17vw, 5.2rem); }
+  #empty p { font-size: .9rem; }
+  #constellation-heading { font-size: clamp(1.1rem, 4.5vw, 1.65rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #preview *, #preview { animation: none !important; transition: none !important; }
+  [data-variant="constellation"] .photo { translate: none; }
+}

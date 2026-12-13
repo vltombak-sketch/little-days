@@ -9,6 +9,7 @@ import { AuthExtraScreen } from './AuthExtraScreen.jsx';
 import { AppHeader } from './AppHeader.jsx';
 import { MemoryPhotoGallery } from './MemoryPhotoGallery.jsx';
 import { GalleryEmpty, GalleryLoading } from './GalleryMotion.jsx';
+import { animateGalleryReflow, captureGalleryPositions, dissolvePhoto } from './photo-dissolve.js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -57,6 +58,9 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
   const [galleryDelete, setGalleryDelete] = useState(null);
   const [galleryDeletePending, setGalleryDeletePending] = useState(false);
   const [galleryDeleteError, setGalleryDeleteError] = useState(false);
+  const [departures, setDepartures] = useState({});
+  const gallery = useRef(null);
+  const reflowPositions = useRef(null);
   useEffect(() => {if (!toast) return; const timer=setTimeout(()=>setToast(null),3800); return ()=>clearTimeout(timer);},[toast]);
   const [highlight, setHighlight] = useState(null);
   const photoStore = useRef(new Map());
@@ -68,6 +72,10 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
   const closeAfterRestore = useRef(null);
   const navigationPending = useRef(false);
   const deleting = useRef(false);
+  React.useLayoutEffect(() => {
+    animateGalleryReflow(gallery.current, reflowPositions.current);
+    reflowPositions.current = null;
+  }, [memories]);
   useEffect(() => {
     if (focusOnEntry && storageStatus === 'ready' && path === galleryPath) addButton.current?.focus();
   }, [focusOnEntry, storageStatus]);
@@ -155,7 +163,7 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
     if (next.path === galleryPath && !focusSaved.current) {
       requestAnimationFrame(() => {
         const card = previous.id && document.getElementById(`memory-${previous.id}`);
-        (card || addButton.current)?.focus();
+        (card?.inert ? addButton.current : card || addButton.current)?.focus({preventScroll: Boolean(card?.inert)});
       });
     }
   }
@@ -191,6 +199,30 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
       photoStore.current.delete(id);
     }
   }
+  function showDeletion(target, removedPhotoIds, reveal = false) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      reflowPositions.current = captureGalleryPositions(gallery.current);
+      releasePhotos(removedPhotoIds);
+      setMemories(previous => previous.filter(item => item.id !== target.id));
+      setDepartures(previous => {
+        const next = {...previous};
+        delete next[target.id];
+        return next;
+      });
+      if (gallery.current && document.activeElement === document.body) {
+        addButton.current?.focus({preventScroll:true});
+      }
+    };
+    if (reveal || entry.current.path === galleryPath) {
+      setDepartures(previous => ({...previous, [target.id]:{finish, reveal}}));
+    } else {
+      finish();
+    }
+    setToast({message:'Memory deleted'});
+  }
   async function save(draft) {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
@@ -214,10 +246,8 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
     deleting.current = true;
     try {
       const {removedPhotoIds} = await deleteMemory(memory, userId);
-      releasePhotos(removedPhotoIds);
-      setMemories(previous => previous.filter(item => item.id !== memory.id));
+      showDeletion(memory, removedPhotoIds, true);
       setSaved({type:'deleted'});
-      setToast({message:'Memory deleted'});
       closeScreen(galleryPath);
     } finally {
       deleting.current = false;
@@ -228,9 +258,8 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
     setGalleryDeletePending(true); setGalleryDeleteError(false);
     try {
       const {removedPhotoIds}=await deleteMemory(galleryDelete, userId);
-      releasePhotos(removedPhotoIds);
-      setMemories(previous=>previous.filter(item=>item.id!==galleryDelete.id));
-      setGalleryDelete(null); setToast({message:'Memory deleted'});
+      setGalleryDelete(null);
+      showDeletion(galleryDelete, removedPhotoIds);
     } catch {setGalleryDeleteError(true);} finally {setGalleryDeletePending(false);}
   }
   const formScreen = creating || (editing && memory);
@@ -267,7 +296,7 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
       updated={saved?.type === 'updated' && saved.id === route.id}
       onBack={() => closeScreen(galleryPath)} onEdit={() => openScreen(`${memoryPath(route.id)}/edit`)} onDelete={removeMemory}/>
     : <>
-      {memories.length === 0 ? <GalleryEmpty onAdd={() => openScreen(newPath)} /> : <section className="memory-groups gallery-arrived" aria-label="Your memories">{groupMemories(memories).map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}><h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2><MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory} photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)} onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery></section>)}</section>}
+      {memories.length === 0 ? <GalleryEmpty onAdd={() => openScreen(newPath)} /> : <section ref={gallery} className="memory-groups gallery-arrived" aria-label="Your memories">{groupMemories(memories).map(group => <section className="month-group" key={group.key} aria-labelledby={`month-${group.key}`}><h2 className="month-heading" id={`month-${group.key}`}>{group.label}</h2><MasonryGallery>{group.memories.map(memory => <MemoryCard key={memory.id} memory={memory} photos={memory.photos.map(id=>photoStore.current.get(id))} highlighted={highlight===memory.id} departure={departures[memory.id]} onOpen={openScreen} onEdit={()=>openScreen(`${memoryPath(memory.id)}/edit`)} onDelete={()=>{setGalleryDelete(memory);setGalleryDeleteError(false);}}/>)}</MasonryGallery></section>)}</section>}
     </>}</main>
     {toast && <div className="memory-toast" role="status"><span>{toast.message}</span>{toast.id && <button onClick={()=>{setToast(null);openScreen(memoryPath(toast.id));}}>View</button>}</div>}
     <AlertDialog open={Boolean(galleryDelete)} onOpenChange={open=>{if(!open&&!galleryDeletePending)setGalleryDelete(null);}}><AlertDialogContent><AlertDialogTitle>Delete memory?</AlertDialogTitle><AlertDialogDescription>This memory and its photos will be permanently deleted.</AlertDialogDescription>{galleryDeleteError && <p role="alert">This memory could not be deleted. Please try again.</p>}<div className="discard-footer"><AlertDialogCancel disabled={galleryDeletePending}>Cancel</AlertDialogCancel><AlertDialogAction onClick={event=>{event.preventDefault();removeGalleryMemory();}} disabled={galleryDeletePending}>Delete memory</AlertDialogAction></div></AlertDialogContent></AlertDialog>
@@ -275,7 +304,8 @@ function MemoriesApp({userId, onLogout, logoutError, focusOnEntry}) {
   </div>;
 }
 function formatDate(value) {return new Date(`${value}T12:00:00`).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
-function MemoryCard({memory,photos,highlighted,onOpen,onEdit,onDelete}) {
+function MemoryCard({memory,photos,highlighted,departure,onOpen,onEdit,onDelete}) {
+  const article = useRef(null);
   const [index,setIndex]=useState(0);
   const photo=photos[index];
   const touch=useRef(null);
@@ -286,6 +316,16 @@ function MemoryCard({memory,photos,highlighted,onOpen,onEdit,onDelete}) {
   const [fading,setFading]=useState(false);
   const fadeTimer=useRef(null);
   useEffect(()=>()=>clearTimeout(fadeTimer.current),[]);
+  useEffect(() => {
+    if (!departure) return;
+    const card = article.current;
+    if (departure.reveal) card.scrollIntoView({block:'nearest'});
+    const stop = dissolvePhoto(card, departure.finish);
+    return () => {
+      stop();
+      departure.finish();
+    };
+  }, [departure]);
   function selectPhoto(next){
     if(next===index || next<0 || next>=count)return;
     clearTimeout(fadeTimer.current);
@@ -295,7 +335,7 @@ function MemoryCard({memory,photos,highlighted,onOpen,onEdit,onDelete}) {
   }
   const url = memoryPath(memory.id);
   const count = memory.photos.length;
-  return <article id={`memory-${memory.id}`} className={`memory-card${highlighted?' memory-new':''}`}>
+  return <article ref={article} id={`memory-${memory.id}`} inert={Boolean(departure)} className={`memory-card${highlighted?' memory-new':''}`}>
     <div role="link" tabIndex="0" aria-label={`Memory from ${formatDate(memory.date)}${count > 1 ? `, ${count} photos` : ''}`} className="card-open"
     onKeyDown={event=>{if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onOpen(url);}}}
     onClick={event => {

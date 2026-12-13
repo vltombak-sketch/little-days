@@ -93,3 +93,20 @@ html:has(.memories-page){font-size:100%;}
 .glass-icon-button,.memory-card .card-controls button.glass-icon-button{background:rgba(255,255,255,.25);border:0;border-radius:50%;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;}
 .glass-icon-button:hover,.memory-card .card-controls button.glass-icon-button:hover{background:rgba(255,255,255,.38);}
 @media(hover:none){.memory-card .card-arrows{top:50%;}}
+
+.memories-page .memory-card[data-dissolving] .memory-cover { background: transparent; }
+.memories-page .memory-card[data-dissolving] .memory-cover > :not(.photo-dissolve) { visibility: hidden; }
+.memories-page .memory-card[data-dissolving] .card-controls { visibility: hidden; }
+.memories-page .memory-card[data-dissolving] .card-copy {
+  animation: dissolve-caption 420ms ease-out forwards;
+}
+.memories-page .photo-dissolve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@keyframes dissolve-caption {
+  to { opacity: 0; }
+}
