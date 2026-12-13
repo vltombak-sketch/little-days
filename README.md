@@ -34,3 +34,23 @@ npm run build
 ```
 
 Тесты проверяют логику воспоминаний локально. Сборка создаёт папку `dist/`. Чтобы проверить Supabase, пройдите в браузере регистрацию, подтверждение email, вход и сброс пароля, затем создайте, отредактируйте и удалите запись с фотографиями.
+
+## Smoke-тест опубликованного сайта
+
+Подготовьте отдельный подтверждённый тестовый аккаунт Supabase. Передайте логин и пароль в переменных окружения `SMOKE_TEST_EMAIL` и `SMOKE_TEST_PASSWORD` текущего терминала, например через менеджер секретов. В PowerShell можно ввести их без записи значений в историю команд:
+
+```powershell
+$env:SMOKE_TEST_EMAIL = Read-Host 'Email тестового аккаунта'
+$secret = Read-Host 'Пароль тестового аккаунта' -AsSecureString
+$env:SMOKE_TEST_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+Remove-Variable secret
+```
+
+После `npm ci` установите браузер и запустите проверку:
+
+```sh
+npx playwright install chromium --only-shell
+npm run test:smoke
+```
+
+Тест открывает опубликованный Little Days, входит в аккаунт и проверяет галерею и её основные кнопки. Записи аккаунта остаются без изменений. После запуска в PowerShell очистите переменные командой `Remove-Item Env:SMOKE_TEST_EMAIL,Env:SMOKE_TEST_PASSWORD`.
